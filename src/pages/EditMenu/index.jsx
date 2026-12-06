@@ -9,6 +9,7 @@ import KeyboardReturnIcon from "@mui/icons-material/KeyboardReturn";
 import MenuList from "./components/MenuList";
 import { useNavigate } from "react-router-dom";
 import { CProduct } from "../../model/invoice";
+import { menuProductFromObject } from "../../model/chefmenu";
 import * as firebase from "../../model/firebase";
 import { v4 } from "uuid";
 
@@ -18,11 +19,12 @@ import useAsyncAction from "../../hooks/useAsyncAction";
 const EditMenu = () => {
   const navigate = useNavigate();
 
-  const [menuProducts, setMenuProducts] = React.useState(() => firebase.Menu.products.map((item) => new CProduct(item.id, item.name, item.price)));
+  const [menuProducts, setMenuProducts] = React.useState(() => firebase.Menu.products.map(menuProductFromObject));
   const { run, pending, error } = useAsyncAction("儲存失敗，請稍後再試。");
 
   const handleSubmitClick = () => run(async () => {
-    await firebase.pushMenuToFirebase({ ...firebase.Menu, products: menuProducts });
+    const products = menuProducts.map((item) => menuProductFromObject({ ...item, group: item.group?.trim() }));
+    await firebase.pushMenuToFirebase({ ...firebase.Menu, products });
     navigate(-1);
   });
 

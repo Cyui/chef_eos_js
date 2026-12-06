@@ -2,18 +2,18 @@ import TextField from "@mui/material/TextField";
 import Stack from "@mui/material/Stack";
 import IconButton from "@mui/material/IconButton";
 import DeleteIcon from "@mui/icons-material/Delete";
-import { CProduct } from "../../../model/invoice";
+import { menuProductFromObject } from "../../../model/chefmenu";
 
-const MenuRow = ({ product, setMenuProducts }) => {
+const MenuRow = ({ product, setMenuProducts, groupListId }) => {
   const updateProduct = (changes) => {
     setMenuProducts((products) => products.map((item) => item.id === product.id
-      ? new CProduct(item.id, changes.name ?? item.name, changes.price ?? item.price)
+      ? menuProductFromObject({ ...item, ...changes })
       : item));
   };
 
   return (
     <div>
-      <Stack direction="row" spacing={1} sx={{ m: 2 }}>
+      <Stack direction="row" spacing={1} useFlexGap sx={{ m: 2, flexWrap: "wrap", alignItems: "flex-start" }}>
         <div>
           <TextField
             sx={{ width: 164 }}
@@ -41,6 +41,11 @@ const MenuRow = ({ product, setMenuProducts }) => {
                           }}
           />
         </div>
+
+        <TextField sx={{ width: 164 }} id={`textGroup-${product.id}`} label="分類名稱（選填）"
+          value={product.group || ""} helperText="留空表示不分類"
+          slotProps={{ htmlInput: { list: groupListId } }}
+          onChange={(event) => updateProduct({ group: event.target.value })} />
 
         <IconButton
           aria-label="delete"

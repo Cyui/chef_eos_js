@@ -84,6 +84,18 @@ it('blocks writes when the active-project dashboard load fails', async () => {
   expect(mock.setDoc).not.toHaveBeenCalled();
 });
 
+it('retains menu groups when reading and saving the menu after editing options', async () => {
+  const products = [{ id: 'p', name: 'food', price: 100, group: '肉類' }, { id: 'old', name: 'legacy', price: 50 }];
+  mock.getDoc.mockResolvedValueOnce({ exists: () => true, data: () => ({ products, options: [] }) });
+  await firebase.pullMenuFromFirebase();
+  expect(firebase.Menu.products[0].group).toBe('肉類');
+  const options = [{ option: { id: 'o', tag: '大份', diff: 20 }, valid: ['p'] }];
+  await firebase.pushMenuToFirebase({ ...firebase.Menu, options });
+  expect(mock.setDoc.mock.calls[0][1].products).toEqual(products);
+  expect(firebase.Menu.products[0].group).toBe('肉類');
+  expect(firebase.Menu.products[1]).not.toHaveProperty('group');
+});
+
 it('requests user_info initialization without reading project data or writing project configuration', async () => {
   const projects = await import('./projects');
   projects.readProjectSettings.mockResolvedValueOnce({ project_selected: '', projects_available: [] });

@@ -1,13 +1,16 @@
 import * as React from "react";
 import { Alert, Box, Button, Checkbox, Collapse, FormControl, InputLabel, MenuItem,
-  Select, Stack, Typography } from "@mui/material";
+  Select, Stack, Typography, Accordion, AccordionSummary, AccordionDetails } from "@mui/material";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import ExpandLessIcon from "@mui/icons-material/ExpandLess";
 import { CProduct, COption } from "../../../model/invoice";
 import QuantityControl from "./QuantityControl";
+import { groupMenuProducts } from "../../../model/chefmenu";
 
 export default function ProductPicker({ menu, onConfirm, onCancel }) {
   const [selections, setSelections] = React.useState({});
+  const groups = groupMenuProducts(menu.products);
+  const hasGroups = groups.some((group) => group.name !== null);
   const update = (id, patch) => setSelections((items) => ({
     ...items, [id]: { checked: false, quantity: "0", optionId: "", expanded: false, ...items[id], ...patch },
   }));
@@ -29,15 +32,11 @@ export default function ProductPicker({ menu, onConfirm, onCancel }) {
     onConfirm(additions);
   };
 
-  return <Box sx={{ p: 2, maxWidth: 720, mx: "auto" }}>
-    <Typography variant="h6" component="h1">新增品項</Typography>
-    <Typography color="text.secondary" sx={{ my: 2 }}>勾選品項並填寫數量，只有已勾選且數量大於 0 的品項會加入訂單。</Typography>
-    {menu.products.length === 0 && <Alert severity="info">目前沒有菜單品項，請先至設定建立菜單。</Alert>}
-    {menu.products.map((product, index) => {
+  const renderProduct = (product) => {
       const selection = selections[product.id] || { checked: false, quantity: "0", optionId: "", expanded: false };
       const options = menu.options.filter((item) => item.valid.includes(product.id));
       const option = options.find((item) => item.option.id === selection.optionId)?.option;
-      const labelId = `picker-option-${index}`;
+      const labelId = `picker-option-${product.id}`;
       return <Box key={product.id} sx={{ borderBottom: 1, borderColor: "divider", py: 1.5 }}>
         <Box sx={{ display: "grid", gridTemplateColumns: { xs: "44px minmax(0, 1fr)", sm: "44px minmax(0, 1fr) auto" }, gap: 1, alignItems: "center" }}>
           <Checkbox checked={selection.checked} onChange={(event) => update(product.id, { checked: event.target.checked })}
@@ -72,7 +71,26 @@ export default function ProductPicker({ menu, onConfirm, onCancel }) {
           </Box>
         </Collapse>}
       </Box>;
-    })}
+  };
+
+  return <Box sx={{ p: 2, maxWidth: 720, mx: "auto" }}>
+    <Typography variant="h6" component="h1">新增品項</Typography>
+    <Typography color="text.secondary" sx={{ my: 2 }}>勾選品項並填寫數量，只有已勾選且數量大於 0 的品項會加入訂單。</Typography>
+    {menu.products.length === 0 && <Alert severity="info">目前沒有菜單品項，請先至設定建立菜單。</Alert>}
+    {hasGroups ? groups.map((group, index) => (
+      <Accordion key={group.name === null ? "ungrouped" : `group-${group.name}`} defaultExpanded disableGutters
+        sx={{ my: 2, border: 1, borderColor: "divider", "&:before": { display: "none" } }}>
+        <AccordionSummary expandIcon={<ExpandMoreIcon />} id={`menu-group-${index}-heading`}
+          aria-controls={`menu-group-${index}-content`}>
+          <Typography component="h2" variant="subtitle1" sx={{ fontWeight: 600, overflowWrap: "anywhere" }}>
+            {group.name ?? "未分類"}（{group.products.length} 項）
+          </Typography>
+        </AccordionSummary>
+        <AccordionDetails id={`menu-group-${index}-content`} sx={{ p: { xs: 1, sm: 2 } }}>
+          {group.products.map(renderProduct)}
+        </AccordionDetails>
+      </Accordion>
+    )) : menu.products.map(renderProduct)}
     {invalid && <Alert severity="error" sx={{ mt: 2 }}>數量請輸入 0 或正整數。</Alert>}
     <Stack direction="row" spacing={2} sx={{ mt: 3, mb: 4 }}>
       <Button variant="outlined" onClick={onCancel}>取消並返回</Button>
