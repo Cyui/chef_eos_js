@@ -5,6 +5,7 @@ import DeleteIcon from "@mui/icons-material/Delete";
 import { menuProductFromObject } from "../../../model/chefmenu";
 
 const MenuRow = ({ product, setMenuProducts, groupListId, disabled = false }) => {
+  const fieldStyle = { minWidth: 0, "& .MuiOutlinedInput-input": { px: { xs: 0.75, sm: 1.75 }, fontSize: 16 } };
   const updateProduct = (changes) => {
     setMenuProducts((products) => products.map((item) => item.id === product.id
       ? menuProductFromObject({ ...item, ...changes })
@@ -13,10 +14,14 @@ const MenuRow = ({ product, setMenuProducts, groupListId, disabled = false }) =>
 
   return (
     <div>
-      <Stack sx={{ display: "grid", gridTemplateColumns: { xs: "minmax(0, 1fr) minmax(0, 1fr)", md: "164px 140px 164px 44px" }, gap: 1, alignItems: "start", minWidth: 0 }}>
+      <Stack sx={{ display: "grid", gridTemplateColumns: {
+        xs: "minmax(0, 1.2fr) 60px minmax(60px, 1fr) 28px",
+        sm: "minmax(0, 1.2fr) 80px minmax(100px, 1fr) 40px",
+        md: "minmax(164px, 1.2fr) 80px minmax(140px, 1fr) 44px",
+      }, gap: { xs: 0.5, sm: 1 }, alignItems: "center", minWidth: 0 }}>
         <div>
           <TextField
-            fullWidth disabled={disabled}
+            fullWidth disabled={disabled} size="small" sx={fieldStyle} slotProps={{ inputLabel: { shrink: true } }}
             id={`textName-${product.id}`}
             label="品項"
             variant="outlined"
@@ -30,7 +35,8 @@ const MenuRow = ({ product, setMenuProducts, groupListId, disabled = false }) =>
 
         <div>
           <TextField
-            fullWidth disabled={disabled}
+            fullWidth disabled={disabled} size="small" sx={fieldStyle}
+            slotProps={{ inputLabel: { shrink: true }, htmlInput: { inputMode: "decimal" } }}
             id={`textPrice-${product.id}`}
             label="價格"
             variant="outlined"
@@ -42,14 +48,14 @@ const MenuRow = ({ product, setMenuProducts, groupListId, disabled = false }) =>
           />
         </div>
 
-        <TextField fullWidth disabled={disabled} id={`textGroup-${product.id}`} label="分類名稱（選填）"
-          value={product.group || ""} helperText="留空表示不分類"
-          slotProps={{ htmlInput: { list: groupListId } }}
+        <TextField fullWidth disabled={disabled} size="small" sx={fieldStyle} id={`textGroup-${product.id}`} label="分類"
+          value={product.group || ""}
+          slotProps={{ inputLabel: { shrink: true }, htmlInput: { list: groupListId, "aria-label": "分類名稱（選填）", title: "分類名稱（選填）" } }}
           onChange={(event) => updateProduct({ group: event.target.value })} />
 
         <IconButton
           aria-label="delete"
-          disabled={disabled} sx={{ width: 44, height: 44 }}
+          disabled={disabled} sx={{ width: { xs: 28, sm: 40, md: 44 }, height: 40, p: 0, "& .MuiSvgIcon-root": { fontSize: { xs: 20, sm: 24 } } }}
           onClick={() => {
             setMenuProducts((products) => {
               return products.filter((item) => item.id !== product.id);

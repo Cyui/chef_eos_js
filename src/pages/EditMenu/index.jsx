@@ -43,6 +43,7 @@ const EditMenu = () => {
       {error && <Alert severity="error">{error}</Alert>}
       <div>
         <Typography sx={{ m: 2 }} color="text.secondary">長按左側拖曳把手，上下移動可調整品項順序；按儲存後生效。</Typography>
+        <Typography variant="body2" sx={{ mx: 2, mb: 2 }} color="text.secondary">分類為選填，留空表示不分類。</Typography>
         <MenuList menuProducts={menuProducts} setMenuProducts={setMenuProducts} disabled={pending} onSortingChange={setSorting} />
 
         <IconButton

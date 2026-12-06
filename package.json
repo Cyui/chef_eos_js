@@ -1,6 +1,6 @@
 {
   "name": "chef_eos_js",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "private": true,
   "homepage": "https://cyui.github.io/chef_eos_js",
   "dependencies": {

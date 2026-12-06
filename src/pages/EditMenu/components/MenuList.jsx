@@ -11,11 +11,13 @@ const verticalOnly = ({ transform }) => ({ ...transform, x: 0 });
 function SortableMenuRow({ product, disabled, editingDisabled, ...props }) {
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({ id: product.id, disabled });
   return <Box role="listitem" ref={setNodeRef} style={{ transform: CSS.Transform.toString(transform), transition }}
-    sx={{ display: "grid", gridTemplateColumns: "44px minmax(0, 1fr)", alignItems: "start", m: 1, p: 1,
+    sx={{ display: "grid", gridTemplateColumns: { xs: "28px minmax(0, 1fr)", sm: "44px minmax(0, 1fr)" },
+      alignItems: "center", columnGap: { xs: 0.5, sm: 1 }, m: { xs: 0.5, sm: 1 }, px: { xs: 0.5, sm: 1 }, py: 1.5,
       border: 1, borderColor: isDragging ? "primary.main" : "divider", borderRadius: 1, opacity: isDragging ? 0.4 : 1 }}>
     <IconButton ref={setActivatorNodeRef} {...attributes} {...listeners} disabled={disabled}
       aria-label={`拖曳排序 ${product.name || "未命名品項"}`} title="長按並上下拖曳排序；鍵盤可按空白鍵後使用方向鍵"
-      sx={{ width: 44, height: 44, mt: 0.75, cursor: isDragging ? "grabbing" : "grab", touchAction: "manipulation", userSelect: "none", WebkitTouchCallout: "none" }}>
+      sx={{ width: { xs: 28, sm: 44 }, height: 40, p: 0, cursor: isDragging ? "grabbing" : "grab", touchAction: "manipulation", userSelect: "none", WebkitTouchCallout: "none",
+        "& .MuiSvgIcon-root": { fontSize: { xs: 20, sm: 24 } } }}>
       <DragIndicatorIcon />
     </IconButton>
     <MenuRow product={product} {...props} disabled={editingDisabled} />
