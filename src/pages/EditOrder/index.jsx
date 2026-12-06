@@ -16,6 +16,8 @@ import DialogContentText from "@mui/material/DialogContentText";
 import DialogTitle from "@mui/material/DialogTitle";
 import EditInfo from "./components/EditInfo";
 import OrderList from "./components/OrderList";
+import ProductPicker from "./components/ProductPicker";
+import { mergeOrders } from "../../model/order-selection";
 import { useNavigate, useLocation } from "react-router-dom";
 import { invoiceFromObject } from "../../model/invoice";
 import * as firebase from "../../model/firebase";
@@ -74,13 +76,21 @@ const EditOrder = () => {
     setOpen(false);
   };
 
+  if (location.pathname === "/edit/products") {
+    return <ProductPicker menu={firebase.Menu} onCancel={() => navigate(-1)} onConfirm={(additions) => {
+      setOrders((current) => mergeOrders(current, additions));
+      navigate(-1);
+    }} />;
+  }
+
   return (
     <Box sx={{ m: 0 }}>
       {error && <Alert severity="error">{error}</Alert>}
               <Typography variant="h6" gutterBottom sx={{ m: 1 }}>
           {invoice.current.doc || "New"}
         </Typography>
-        <EditInfo setOrders={setOrders} info={info} setInfo={setInfo} />
+        <EditInfo info={info} setInfo={setInfo} pending={pending}
+          onAddProducts={() => navigate("/edit/products", { state: location.state })} />
         <OrderList orders={orders} setOrders={setOrders} />
         <TextField
           sx={{ width: 164, m: 1 }}

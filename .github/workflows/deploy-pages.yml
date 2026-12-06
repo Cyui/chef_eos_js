@@ -4,11 +4,6 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
-    inputs:
-      test_branch:
-        description: 'Non-main branch to deploy to /test/ (run this workflow from main)'
-        required: true
-        type: string
 
 permissions:
   contents: read
@@ -25,24 +20,16 @@ jobs:
     steps:
       - name: Validate deployment
         env:
-          EVENT_NAME: ${{ github.event_name }}
           WORKFLOW_REF: ${{ github.ref }}
-          TEST_BRANCH: ${{ inputs.test_branch }}
         run: |
           if [ "$WORKFLOW_REF" != "refs/heads/main" ]; then
-            echo "::error::Run this workflow from main and specify the test_branch input."
+            echo "::error::Production deployments must run from main."
             exit 1
-          fi
-          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
-            git check-ref-format --branch "$TEST_BRANCH"
-            case "$TEST_BRANCH" in
-              main|gh-pages|refs/*|-*) echo "::error::Choose a non-main source branch."; exit 1 ;;
-            esac
           fi
       - name: Checkout source
         uses: actions/checkout@v5
         with:
-          ref: ${{ github.event_name == 'workflow_dispatch' && format('refs/heads/{0}', inputs.test_branch) || github.sha }}
+          ref: ${{ github.sha }}
           path: source
           persist-credentials: false
       - name: Setup Node.js
@@ -59,20 +46,13 @@ jobs:
         run: npm test
       - name: Build
         working-directory: source
-        env:
-          EVENT_NAME: ${{ github.event_name }}
-        run: |
-          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
-            npm run build -- --base=/chef_eos_js/test/
-          else
-            npm run build -- --base=/chef_eos_js/
-          fi
+        run: npm run build
       - name: Checkout deployment storage
         uses: actions/checkout@v5
         with:
           ref: main
           path: published
-      - name: Restore published versions
+      - name: Restore published site
         working-directory: published
         run: |
           if [ -n "$(git ls-remote --heads origin gh-pages)" ]; then
@@ -82,12 +62,9 @@ jobs:
             git checkout --orphan gh-pages
             git rm -rf .
           fi
-      - name: Update selected version
-        env:
-          EVENT_NAME: ${{ github.event_name }}
+      - name: Replace production site and remove retired test version
         run: |
-          python - <<'PY'
-          import os
+          python - <<'PYTHON'
           import shutil
           from pathlib import Path
 
@@ -95,36 +72,25 @@ jobs:
           build = Path("source/dist")
           if not (build / "index.html").is_file():
               raise SystemExit("Missing build index.html")
-          if os.environ["EVENT_NAME"] == "workflow_dispatch":
-              if not (published / "index.html").is_file():
-                  raise SystemExit("Deploy main first to initialize the production version")
-              destination = published / "test"
-              if destination.exists():
-                  shutil.rmtree(destination)
-              shutil.copytree(build, destination)
-          else:
-              for entry in published.iterdir():
-                  if entry.name not in {".git", "test"}:
-                      if entry.is_dir():
-                          shutil.rmtree(entry)
-                      else:
-                          entry.unlink()
-              shutil.copytree(build, published, dirs_exist_ok=True)
+          for entry in published.iterdir():
+              if entry.name != ".git":
+                  if entry.is_dir():
+                      shutil.rmtree(entry)
+                  else:
+                      entry.unlink()
+          shutil.copytree(build, published, dirs_exist_ok=True)
           (published / ".nojekyll").touch()
           # Keep git metadata out of the website artifact.
           shutil.copytree(published, "site", ignore=shutil.ignore_patterns(".git"))
-          PY
-      - name: Save both published versions
+          PYTHON
+      - name: Save published production version
         working-directory: published
-        env:
-          EVENT_NAME: ${{ github.event_name }}
-          TEST_BRANCH: ${{ inputs.test_branch }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add --all
           if ! git diff --cached --quiet; then
-            git commit -m "Deploy $EVENT_NAME $TEST_BRANCH"
+            git commit -m "Deploy production"
             git push origin HEAD:gh-pages
           fi
       - name: Upload Pages artifact

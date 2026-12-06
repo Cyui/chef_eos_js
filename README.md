@@ -70,6 +70,15 @@ This section has moved here: [https://facebook.github.io/create-react-app/docs/d
 This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
 
 
+## 批次新增訂單品項
+
+- 訂單編輯頁按「新增品項」進入 `#/edit/products`，一次勾選多個菜單品項；數量預設為 0。
+- 有選項的品項可在數量前按「規格」，展開或收合規格與加價設定。收合不會清除選擇；每個品項一次選擇一種規格。
+- 按「確定加入」只加入已勾選且數量大於 0 的品項；數量須為整數。
+- 與既有明細的品項、規格及價格相同時合併數量，不同規格或歷史價格則保留不同列。需要同品項的另一種規格時，可再次進入新增品項頁加入。
+- 確定加入、取消或使用瀏覽器上一頁時，保留訂單編輯中的草稿。取消不會加入品項；重新開啟選取頁時重設勾選及數量。
+- 加入後仍需在訂單編輯頁儲存才會寫入資料庫。草稿保存在頁面記憶體，重新整理網頁不會保留尚未儲存的變更。
+
 ## 專案設定
 
 每個帳號的專案設定存於 `{email}/user_info`，保留文件原有欄位：
@@ -96,19 +105,9 @@ This section has moved here: [https://facebook.github.io/create-react-app/docs/t
 
 合併前請以測試帳號驗收：舊欄位尚未手動補入新欄位的登入、未設定專案的登入、空專案清單、完整名稱顯示、既有專案切換、新增中文名稱專案、已有專案的加入，以及資料庫權限拒絕時的錯誤處理。
 
-## 正式版與測試版部署
+## 正式版部署
 
-- 正式版： https://cyui.github.io/chef_eos_js/ ，推送至 `main` 時自動部署。
-- 測試版： https://cyui.github.io/chef_eos_js/test/ ，只會手動部署，所有功能分支共用此網址。
-- 更新任一版本時，會保留另一個版本；`gh-pages` 分支保存兩個版本的建置結果。請勿用本機 `npm run deploy` 覆寫此分支。
-
-手動部署測試版：
-
-1. 進入 GitHub repository → **Actions** → **Deploy to GitHub Pages**。
-2. 按 **Run workflow**，**Use workflow from** 選 `main`（使用最新版部署流程）。
-3. 在 **test_branch** 輸入要測試的分支，例如 `feature/year-selection`。
-4. 按 **Run workflow**，等待 Test、Build 與 Deploy 完成後開啟測試網址。
-
-測試 branch 本身不需要先合併。每次部署會取代原本測試版；輸入 `main` 或 `gh-pages` 會被拒絕。正式版需先成功部署一次。
-
-測試版使用該 branch 的 Firebase 設定，通常與正式版連到同一個資料庫；請使用測試帳號操作。
+- 網址： https://cyui.github.io/chef_eos_js/ 。僅保留正式版，原 `/test/` 測試版會在部署時移除。
+- 推送至 `main` 後，GitHub Actions 會執行測試、建置及部署；`gh-pages` 分支保存正式版的建置結果。
+- 如需重新部署，可在 Actions → **Deploy to GitHub Pages** → **Run workflow** 選擇 `main`，不再提供測試分支輸入。
+- 已提交變更且目前位於 `main` 時，可執行 `sh release.sh` 或 `npm run deploy` 推送至 `main`，觸發同一套 Actions 部署流程；腳本不會自動提交變更。

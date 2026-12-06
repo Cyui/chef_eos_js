@@ -63,7 +63,7 @@ export default function App() {
           <Route path="login" element={authState.user ? <Navigate to="/" replace /> : <Login />} />
           <Route element={authState.user ? <DataGate key={authState.user.uid} /> : <Navigate to="/login" replace />}>
             <Route index element={<Home />} />
-            <Route path="edit" element={<EditOrder />} />
+            <Route path="edit/*" element={<EditOrder />} />
             <Route path="summary" element={<SummaryList />} />
             <Route path="list" element={<InvoiceList />} />
             <Route path="query" element={<Query />} />

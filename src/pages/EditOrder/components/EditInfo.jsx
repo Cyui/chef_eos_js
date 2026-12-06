@@ -6,15 +6,14 @@ import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 import { TimePicker } from "@mui/x-date-pickers/TimePicker";
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
-import IconButton from "@mui/material/IconButton";
+import Button from "@mui/material/Button";
 import AddIcon from "@mui/icons-material/Add";
 import FormControl from "@mui/material/FormControl";
 import InputLabel from "@mui/material/InputLabel";
 import MenuItem from "@mui/material/MenuItem";
 import dayjs from "../../../model/date";
-import { COrder } from "../../../model/invoice";
 
-const EditInfo = ({ setOrders, info, setInfo }) => {
+const EditInfo = ({ onAddProducts, pending, info, setInfo }) => {
 
   const statusList = ["待處理", "已完成"];
   const deliverList = ["自取", "宅配"];
@@ -28,11 +27,6 @@ const EditInfo = ({ setOrders, info, setInfo }) => {
   const handleSelDeliverChange = (event) => {
     const deliver = event.target.value;
     setInfo((info) => ({ ...info, deliver }));
-  };
-  const handleAddClick = () => {
-    setOrders((order) => {
-      return [...order, new COrder()];
-    });
   };
 
   function convertToDateString(date) {
@@ -199,9 +193,9 @@ const EditInfo = ({ setOrders, info, setInfo }) => {
         </div>
       </Stack>
 
-      <IconButton sx={{ m: 1 }} aria-label="add" color="primary" onClick={handleAddClick}>
-        <AddIcon />
-      </IconButton>
+      <Button sx={{ m: 1 }} variant="outlined" startIcon={<AddIcon />} disabled={pending} onClick={onAddProducts}>
+        新增品項
+      </Button>
     </div>
   );
 };

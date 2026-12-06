@@ -6,6 +6,7 @@ import InputLabel from "@mui/material/InputLabel";
 import MenuItem from "@mui/material/MenuItem";
 import FormControl from "@mui/material/FormControl";
 import Select from "@mui/material/Select";
+import TextField from "@mui/material/TextField";
 import { CProduct, COrder } from "../../../model/invoice";
 import * as firebase from "../../../model/firebase";
 
@@ -56,23 +57,17 @@ const ProductRow = ({ id, order, setOrders }) => {
           label="選項"
           onChange={handleSelectOptionChange}
         >
+          <MenuItem value="">原品項</MenuItem>
           {availableOptions.map((item) => <MenuItem key={item.option.id} value={item.option.id}>{item.option.tag}</MenuItem>)}
         </Select>
       </FormControl>
 
-      <FormControl>
-        <InputLabel id={`quantity-label-${id}`}>數量</InputLabel>
-        <Select
-          labelId={`quantity-label-${id}`}
-          id={`quantity-select-${id}`}
-          sx={{ width: 80 }}
-          value={quantity.toString()}
-          label="數量"
-          onChange={handleSelQuantityChange}
-        >
-          {Array.from({ length: 10 }, (_, i) => String(i + 1)).map((item) => <MenuItem key={item} value={item}>{item}</MenuItem>)}
-        </Select>
-      </FormControl>
+      <TextField label="數量" type="number" sx={{ width: 80 }} value={quantity}
+        slotProps={{ htmlInput: { min: 1, step: 1, "aria-label": `數量 ${product.name}` } }}
+        onChange={(event) => {
+          const next = Number(event.target.value);
+          if (Number.isSafeInteger(next) && next > 0) handleSelQuantityChange(event);
+        }} />
 
       <IconButton aria-label="delete" onClick={handleDelOrderClick}>
         <DeleteIcon />
