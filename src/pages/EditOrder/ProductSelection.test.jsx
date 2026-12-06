@@ -44,13 +44,13 @@ it("adds only checked positive quantities, merges above ten, and preserves the d
   fireEvent.change(screen.getByLabelText("折扣"), { target: { value: "30" } });
   fireEvent.change(screen.getByLabelText("訂金"), { target: { value: "50" } });
   fireEvent.click(screen.getByRole("button", { name: "新增品項" }));
-  expect(screen.getByLabelText("餐點 數量")).toHaveValue(0);
+  expect(screen.getByLabelText("餐點 數量")).toHaveValue("0");
   fireEvent.click(screen.getByLabelText("選取 餐點"));
   fireEvent.change(screen.getByLabelText("餐點 數量"), { target: { value: "3" } });
   fireEvent.click(screen.getByLabelText("選取 湯品")); // Checked, but zero.
   fireEvent.change(screen.getByLabelText("飲料 數量"), { target: { value: "4" } }); // Positive, but unchecked.
   fireEvent.click(screen.getByRole("button", { name: "確定加入（1 項）" }));
-  expect(screen.getByLabelText("數量 餐點")).toHaveValue(12);
+  expect(screen.getByLabelText("數量 餐點")).toHaveValue("12");
   expect(screen.getByLabelText("姓名")).toHaveValue("新姓名");
   expect(screen.getByText("訂單金額: 1170")).toBeInTheDocument();
   expect(screen.getByText("餘款: 1120")).toBeInTheDocument();
@@ -91,19 +91,48 @@ it("cancels without adding items and retains the draft on browser back and forwa
   expect(screen.getByLabelText("姓名")).toHaveValue("草稿");
   expect(screen.getByText("訂單金額: 900")).toBeInTheDocument();
   fireEvent.click(screen.getByRole("button", { name: "瀏覽器下一頁" }));
-  expect(screen.getByLabelText("湯品 數量")).toHaveValue(0);
+  expect(screen.getByLabelText("湯品 數量")).toHaveValue("0");
   fireEvent.click(screen.getByRole("button", { name: "瀏覽器上一頁" }));
   expect(screen.getByLabelText("姓名")).toHaveValue("草稿");
   expect(mock.save).not.toHaveBeenCalled();
 });
 
-it("rejects negative and fractional checked quantities", () => {
+it("rejects negative and fractional quantities before they enter the order", () => {
   openEditor(false);
   fireEvent.click(screen.getByRole("button", { name: "新增品項" }));
   fireEvent.click(screen.getByLabelText("選取 餐點"));
   for (const value of ["-1", "1.5"]) {
     fireEvent.change(screen.getByLabelText("餐點 數量"), { target: { value } });
-    expect(screen.getByRole("alert")).toHaveTextContent("數量請輸入 0 或正整數");
+    expect(screen.getByLabelText("餐點 數量")).toHaveValue("0");
     expect(screen.getByRole("button", { name: /確定加入/ })).toBeDisabled();
   }
+});
+
+it("supports touch buttons, numeric typing and replacement, and enforces each page's minimum", () => {
+  openEditor(false);
+  fireEvent.click(screen.getByRole("button", { name: "新增品項" }));
+  const quantity = screen.getByLabelText("餐點 數量");
+  expect(quantity).toHaveAttribute("inputmode", "numeric");
+  expect(screen.getByRole("button", { name: "減少 餐點 數量" })).toBeDisabled();
+  fireEvent.click(screen.getByRole("button", { name: "增加 餐點 數量" }));
+  expect(quantity).toHaveValue("1");
+  // Increasing the quantity does not implicitly select the item.
+  expect(screen.getByRole("button", { name: /確定加入/ })).toBeDisabled();
+  fireEvent.click(screen.getByLabelText("選取 餐點"));
+  fireEvent.change(quantity, { target: { value: "25" } });
+  fireEvent.click(quantity);
+  expect(quantity.selectionStart).toBe(0);
+  expect(quantity.selectionEnd).toBe(2);
+  fireEvent.change(quantity, { target: { value: "" } });
+  expect(quantity).toHaveValue("");
+  fireEvent.change(quantity, { target: { value: "2" } });
+  fireEvent.click(screen.getByRole("button", { name: "減少 餐點 數量" }));
+  expect(quantity).toHaveValue("1");
+  fireEvent.click(screen.getByRole("button", { name: /確定加入/ }));
+  expect(screen.getByLabelText("數量 餐點")).toHaveValue("1");
+  expect(screen.getByRole("button", { name: "減少 數量 餐點" })).toBeDisabled();
+  fireEvent.click(screen.getByRole("button", { name: "增加 數量 餐點" }));
+  expect(screen.getByText("訂單金額: 200")).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "減少 數量 餐點" }));
+  expect(screen.getByText("訂單金額: 100")).toBeInTheDocument();
 });

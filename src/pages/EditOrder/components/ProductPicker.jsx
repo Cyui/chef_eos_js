@@ -1,9 +1,10 @@
 import * as React from "react";
 import { Alert, Box, Button, Checkbox, Collapse, FormControl, InputLabel, MenuItem,
-  Select, Stack, TextField, Typography } from "@mui/material";
+  Select, Stack, Typography } from "@mui/material";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import ExpandLessIcon from "@mui/icons-material/ExpandLess";
 import { CProduct, COption } from "../../../model/invoice";
+import QuantityControl from "./QuantityControl";
 
 export default function ProductPicker({ menu, onConfirm, onCancel }) {
   const [selections, setSelections] = React.useState({});
@@ -37,26 +38,25 @@ export default function ProductPicker({ menu, onConfirm, onCancel }) {
       const options = menu.options.filter((item) => item.valid.includes(product.id));
       const option = options.find((item) => item.option.id === selection.optionId)?.option;
       const labelId = `picker-option-${index}`;
-      const invalid = selection.checked && invalidQuantity(selection.quantity);
       return <Box key={product.id} sx={{ borderBottom: 1, borderColor: "divider", py: 1.5 }}>
-        <Stack direction="row" spacing={1} alignItems="center">
+        <Box sx={{ display: "grid", gridTemplateColumns: { xs: "44px minmax(0, 1fr)", sm: "44px minmax(0, 1fr) auto" }, gap: 1, alignItems: "center" }}>
           <Checkbox checked={selection.checked} onChange={(event) => update(product.id, { checked: event.target.checked })}
             slotProps={{ input: { "aria-label": `選取 ${product.name}` } }} />
           <Box sx={{ flex: 1, minWidth: 0 }}>
             <Typography sx={{ overflowWrap: "anywhere" }}>{product.name}</Typography>
             <Typography variant="body2" color="text.secondary">單價：{product.price + (option?.diff || 0)}{option ? ` · ${option.tag}` : ""}</Typography>
           </Box>
-          {options.length > 0 && <Button size="small" sx={{ minWidth: 52 }} aria-label={`${product.name} 規格`}
+          <Stack direction="row" spacing={1} alignItems="center" justifyContent="flex-end" sx={{ gridColumn: { xs: "1 / -1", sm: "auto" } }}>
+          {options.length > 0 && <Button size="small" sx={{ minWidth: 52, minHeight: 44 }} aria-label={`${product.name} 規格`}
             aria-expanded={selection.expanded} aria-controls={`${labelId}-panel`}
             onClick={() => update(product.id, { expanded: !selection.expanded })}
             endIcon={selection.expanded ? <ExpandLessIcon /> : <ExpandMoreIcon />}>
             規格
           </Button>}
-          <TextField label="數量" type="number" size="small" sx={{ width: 84, flexShrink: 0 }}
-            value={selection.quantity} error={invalid}
-            slotProps={{ htmlInput: { min: 0, step: 1, "aria-label": `${product.name} 數量` } }}
-            onChange={(event) => update(product.id, { quantity: event.target.value })} />
-        </Stack>
+          <QuantityControl value={selection.quantity} label={`${product.name} 數量`}
+            onChange={(quantity) => update(product.id, { quantity })} />
+          </Stack>
+        </Box>
         {options.length > 0 && <Collapse in={selection.expanded}>
           <Box id={`${labelId}-panel`} sx={{ ml: 6, mt: 2 }}>
             <FormControl fullWidth size="small">
