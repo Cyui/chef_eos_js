@@ -119,5 +119,6 @@ This section has moved here: [https://facebook.github.io/create-react-app/docs/t
 
 - 網址： https://cyui.github.io/chef_eos_js/ 。僅保留正式版，原 `/test/` 測試版會在部署時移除。
 - 推送至 `main` 後，GitHub Actions 會執行測試、建置及部署；`gh-pages` 分支保存正式版的建置結果。
+- 同時有多次正式版發布時，以最新提交為準，取消較舊的部署工作，避免過期工作阻擋新版本。
 - 如需重新部署，可在 Actions → **Deploy to GitHub Pages** → **Run workflow** 選擇 `main`，不再提供測試分支輸入。
 - 已提交變更且目前位於 `main` 時，可執行 `sh release.sh` 或 `npm run deploy` 推送至 `main`，觸發同一套 Actions 部署流程；腳本不會自動提交變更。
