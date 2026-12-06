@@ -26,3 +26,14 @@ it("handles arbitrary group names without conflating a named group and ungrouped
   expect(groupMenuProducts([{ group: "__proto__" }, { group: "未分類" }, {}]).map(({ name }) => name))
     .toEqual(["__proto__", "未分類", null]);
 });
+
+it("retains saved array order on reload and uses that order within categories", () => {
+  const products = [
+    { id: "third", name: "第三項", price: 30, group: "合菜" },
+    { id: "first", name: "第一項", price: 10 },
+    { id: "second", name: "第二項", price: 20, group: "合菜" },
+  ];
+  const menu = menuFromObject({ products, options: [] });
+  expect(menu.products.map(({ id }) => id)).toEqual(["third", "first", "second"]);
+  expect(groupMenuProducts(menu.products)[0].products.map(({ id }) => id)).toEqual(["third", "second"]);
+});

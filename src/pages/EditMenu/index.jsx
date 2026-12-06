@@ -15,12 +15,14 @@ import { v4 } from "uuid";
 
 import Alert from "@mui/material/Alert";
 import useAsyncAction from "../../hooks/useAsyncAction";
+import Typography from "@mui/material/Typography";
 
 const EditMenu = () => {
   const navigate = useNavigate();
 
   const [menuProducts, setMenuProducts] = React.useState(() => firebase.Menu.products.map(menuProductFromObject));
   const { run, pending, error } = useAsyncAction("儲存失敗，請稍後再試。");
+  const [sorting, setSorting] = React.useState(false);
 
   const handleSubmitClick = () => run(async () => {
     const products = menuProducts.map((item) => menuProductFromObject({ ...item, group: item.group?.trim() }));
@@ -40,12 +42,14 @@ const EditMenu = () => {
     <Box sx={{ m: 0 }}>
       {error && <Alert severity="error">{error}</Alert>}
       <div>
-        <MenuList menuProducts={menuProducts} setMenuProducts={setMenuProducts} />
+        <Typography sx={{ m: 2 }} color="text.secondary">長按左側拖曳把手，上下移動可調整品項順序；按儲存後生效。</Typography>
+        <MenuList menuProducts={menuProducts} setMenuProducts={setMenuProducts} disabled={pending} onSortingChange={setSorting} />
 
         <IconButton
           sx={{ m: 1 }}
           aria-label="add"
           color="primary"
+          disabled={pending || sorting}
           onClick={() =>
             setMenuProducts((menuProducts) => [...menuProducts, new CProduct(v4(), "", 0)])
           }
@@ -59,13 +63,13 @@ const EditMenu = () => {
               sx={{ m: 1 }}
               aria-label="return"
               color="primary"
-              onClick={handleReturnClick} disabled={pending}
+              onClick={handleReturnClick} disabled={pending || sorting}
             >
               <KeyboardReturnIcon />
             </IconButton>
           </div>
           <div>
-            <IconButton sx={{ m: 1 }} aria-label="cancel" color="error" onClick={handleCancelClick} disabled={pending}>
+            <IconButton sx={{ m: 1 }} aria-label="cancel" color="error" onClick={handleCancelClick} disabled={pending || sorting}>
               <CloseIcon />
             </IconButton>
           </div>
@@ -75,7 +79,7 @@ const EditMenu = () => {
               aria-label="submit"
               color="success"
               onClick={handleSubmitClick}
-              disabled={pending}
+              disabled={pending || sorting}
             >
               <DoneIcon />
             </IconButton>
