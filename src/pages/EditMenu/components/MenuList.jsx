@@ -12,7 +12,7 @@ function SortableMenuRow({ product, disabled, editingDisabled, ...props }) {
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({ id: product.id, disabled });
   return <Box role="listitem" ref={setNodeRef} style={{ transform: CSS.Transform.toString(transform), transition }}
     sx={{ display: "grid", gridTemplateColumns: { xs: "28px minmax(0, 1fr)", sm: "44px minmax(0, 1fr)" },
-      alignItems: "center", columnGap: { xs: 0.5, sm: 1 }, m: { xs: 0.5, sm: 1 }, px: { xs: 0.5, sm: 1 }, py: 1.5,
+      alignItems: "center", columnGap: { xs: 0.25, sm: 1 }, m: { xs: 0.5, sm: 1 }, px: { xs: 0.5, sm: 1 }, py: 1.5,
       border: 1, borderColor: isDragging ? "primary.main" : "divider", borderRadius: 1, opacity: isDragging ? 0.4 : 1 }}>
     <IconButton ref={setActivatorNodeRef} {...attributes} {...listeners} disabled={disabled}
       aria-label={`拖曳排序 ${product.name || "未命名品項"}`} title="長按並上下拖曳排序；鍵盤可按空白鍵後使用方向鍵"

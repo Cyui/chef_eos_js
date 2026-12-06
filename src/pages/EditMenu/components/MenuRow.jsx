@@ -5,7 +5,7 @@ import DeleteIcon from "@mui/icons-material/Delete";
 import { menuProductFromObject } from "../../../model/chefmenu";
 
 const MenuRow = ({ product, setMenuProducts, groupListId, disabled = false }) => {
-  const fieldStyle = { minWidth: 0, "& .MuiOutlinedInput-input": { px: { xs: 0.75, sm: 1.75 }, fontSize: 16 } };
+  const fieldStyle = { minWidth: 0, "& .MuiOutlinedInput-input": { px: { xs: 0.5, sm: 1.75 }, fontSize: 16 } };
   const updateProduct = (changes) => {
     setMenuProducts((products) => products.map((item) => item.id === product.id
       ? menuProductFromObject({ ...item, ...changes })
@@ -15,10 +15,10 @@ const MenuRow = ({ product, setMenuProducts, groupListId, disabled = false }) =>
   return (
     <div>
       <Stack sx={{ display: "grid", gridTemplateColumns: {
-        xs: "minmax(0, 1.2fr) 60px minmax(60px, 1fr) 28px",
-        sm: "minmax(0, 1.2fr) 80px minmax(100px, 1fr) 40px",
-        md: "minmax(164px, 1.2fr) 80px minmax(140px, 1fr) 44px",
-      }, gap: { xs: 0.5, sm: 1 }, alignItems: "center", minWidth: 0 }}>
+        xs: "minmax(0, 1fr) 52px calc(4em + 32px) 28px",
+        sm: "minmax(0, 1fr) 80px calc(4em + 32px) 40px",
+        md: "minmax(0, 1fr) 80px calc(4em + 32px) 44px",
+      }, fontSize: 16, gap: { xs: 0.25, sm: 1 }, alignItems: "center", minWidth: 0 }}>
         <div>
           <TextField
             fullWidth disabled={disabled} size="small" sx={fieldStyle} slotProps={{ inputLabel: { shrink: true } }}
@@ -48,7 +48,9 @@ const MenuRow = ({ product, setMenuProducts, groupListId, disabled = false }) =>
           />
         </div>
 
-        <TextField fullWidth disabled={disabled} size="small" sx={fieldStyle} id={`textGroup-${product.id}`} label="分類"
+        <TextField fullWidth disabled={disabled} size="small" sx={{ minWidth: 0,
+          "& .MuiOutlinedInput-input": { px: 0.5, fontSize: 16 },
+        }} id={`textGroup-${product.id}`} label="分類"
           value={product.group || ""}
           slotProps={{ inputLabel: { shrink: true }, htmlInput: { list: groupListId, "aria-label": "分類名稱（選填）", title: "分類名稱（選填）" } }}
           onChange={(event) => updateProduct({ group: event.target.value })} />
