@@ -21,8 +21,8 @@ export default function QuantityControl({ value, onChange, min = 0, label }) {
       <RemoveIcon />
     </IconButton>
     <TextField label="數量" size="small" type="text" value={text}
-      sx={{ width: { xs: 44, sm: 68 }, "& .MuiOutlinedInput-input": { px: { xs: 0.5, sm: 1.75 }, fontSize: 16 } }}
-      slotProps={{ htmlInput: {
+      sx={{ width: { xs: 64, sm: 68 }, flexShrink: 0, "& .MuiOutlinedInput-input": { px: { xs: 0.5, sm: 1.75 }, fontSize: 16 } }}
+      slotProps={{ inputLabel: { shrink: true }, htmlInput: {
         inputMode: "numeric", pattern: "[0-9]*", "aria-label": label, style: { textAlign: "center" },
         onFocus: (event) => event.currentTarget.select(),
         onClick: (event) => event.currentTarget.select(),

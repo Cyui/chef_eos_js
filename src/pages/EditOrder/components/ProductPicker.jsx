@@ -46,7 +46,7 @@ export default function ProductPicker({ menu, onConfirm, onCancel }) {
             <Typography sx={{ overflowWrap: "anywhere", fontSize: { xs: 14, sm: 16 } }}>{product.name}</Typography>
             <Typography variant="body2" color="text.secondary" sx={{ overflowWrap: "anywhere", fontSize: { xs: 12, sm: 14 } }}>單價：{product.price + (option?.diff || 0)}{option ? ` · ${option.tag}` : ""}</Typography>
           </Box>
-          <Stack direction="row" spacing={{ xs: 0.25, sm: 1 }} alignItems="center" justifyContent="flex-end">
+          <Stack direction="row" spacing={{ xs: 1.5, sm: 2 }} alignItems="center" justifyContent="flex-end">
           {options.length > 0 && <Button size="small" sx={{
             minWidth: { xs: 44, sm: 52 }, minHeight: { xs: 32, sm: 44 }, px: { xs: 0, sm: 1 },
             fontSize: { xs: 12, sm: 14 }, whiteSpace: "nowrap",
