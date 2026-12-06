@@ -38,15 +38,21 @@ export default function ProductPicker({ menu, onConfirm, onCancel }) {
       const option = options.find((item) => item.option.id === selection.optionId)?.option;
       const labelId = `picker-option-${product.id}`;
       return <Box key={product.id} sx={{ borderBottom: 1, borderColor: "divider", py: 1.5 }}>
-        <Box sx={{ display: "grid", gridTemplateColumns: { xs: "44px minmax(0, 1fr)", sm: "44px minmax(0, 1fr) auto" }, gap: 1, alignItems: "center" }}>
+        <Box sx={{ display: "grid", gridTemplateColumns: { xs: "28px minmax(0, 1fr) auto", sm: "44px minmax(0, 1fr) auto" }, gap: { xs: 0.5, sm: 1 }, alignItems: "center" }}>
           <Checkbox checked={selection.checked} onChange={(event) => update(product.id, { checked: event.target.checked })}
+            sx={{ p: { xs: 0, sm: 1 }, "& .MuiSvgIcon-root": { fontSize: { xs: 20, sm: 24 } } }}
             slotProps={{ input: { "aria-label": `選取 ${product.name}` } }} />
           <Box sx={{ flex: 1, minWidth: 0 }}>
-            <Typography sx={{ overflowWrap: "anywhere" }}>{product.name}</Typography>
-            <Typography variant="body2" color="text.secondary">單價：{product.price + (option?.diff || 0)}{option ? ` · ${option.tag}` : ""}</Typography>
+            <Typography sx={{ overflowWrap: "anywhere", fontSize: { xs: 14, sm: 16 } }}>{product.name}</Typography>
+            <Typography variant="body2" color="text.secondary" sx={{ overflowWrap: "anywhere", fontSize: { xs: 12, sm: 14 } }}>單價：{product.price + (option?.diff || 0)}{option ? ` · ${option.tag}` : ""}</Typography>
           </Box>
-          <Stack direction="row" spacing={1} alignItems="center" justifyContent="flex-end" sx={{ gridColumn: { xs: "1 / -1", sm: "auto" } }}>
-          {options.length > 0 && <Button size="small" sx={{ minWidth: 52, minHeight: 44 }} aria-label={`${product.name} 規格`}
+          <Stack direction="row" spacing={{ xs: 0.25, sm: 1 }} alignItems="center" justifyContent="flex-end">
+          {options.length > 0 && <Button size="small" sx={{
+            minWidth: { xs: 44, sm: 52 }, minHeight: { xs: 32, sm: 44 }, px: { xs: 0, sm: 1 },
+            fontSize: { xs: 12, sm: 14 }, whiteSpace: "nowrap",
+            "& .MuiButton-endIcon": { ml: { xs: 0, sm: 1 }, mr: 0 },
+            "& .MuiButton-endIcon > *": { fontSize: { xs: 16, sm: 20 } },
+          }} aria-label={`${product.name} 規格`}
             aria-expanded={selection.expanded} aria-controls={`${labelId}-panel`}
             onClick={() => update(product.id, { expanded: !selection.expanded })}
             endIcon={selection.expanded ? <ExpandLessIcon /> : <ExpandMoreIcon />}>
@@ -73,7 +79,7 @@ export default function ProductPicker({ menu, onConfirm, onCancel }) {
       </Box>;
   };
 
-  return <Box sx={{ p: 2, maxWidth: 720, mx: "auto" }}>
+  return <Box sx={{ p: { xs: 1, sm: 2 }, maxWidth: 720, mx: "auto" }}>
     <Typography variant="h6" component="h1">新增品項</Typography>
     <Typography color="text.secondary" sx={{ my: 2 }}>勾選品項並填寫數量，只有已勾選且數量大於 0 的品項會加入訂單。</Typography>
     {menu.products.length === 0 && <Alert severity="info">目前沒有菜單品項，請先至設定建立菜單。</Alert>}

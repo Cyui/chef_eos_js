@@ -10,13 +10,18 @@ export default function QuantityControl({ value, onChange, min = 0, label }) {
     setText(String(next));
     onChange(next);
   };
-  return <Stack direction="row" spacing={0.5} alignItems="center" sx={{ flexShrink: 0 }}>
+  const buttonStyle = {
+    width: { xs: 28, sm: 44 }, height: { xs: 32, sm: 44 }, p: 0, flexShrink: 0,
+    border: 1, borderColor: "divider", "& .MuiSvgIcon-root": { fontSize: { xs: 18, sm: 24 } },
+  };
+  return <Stack direction="row" spacing={{ xs: 0.25, sm: 0.5 }} alignItems="center" sx={{ flexShrink: 0 }}>
     <IconButton aria-label={`減少 ${label}`} disabled={Number(value) <= min}
-      sx={{ width: 44, height: 44, border: 1, borderColor: "divider" }}
+      sx={buttonStyle}
       onClick={() => change(Math.max(min, Number(value) - 1))}>
       <RemoveIcon />
     </IconButton>
-    <TextField label="數量" size="small" type="text" value={text} sx={{ width: 68 }}
+    <TextField label="數量" size="small" type="text" value={text}
+      sx={{ width: { xs: 44, sm: 68 }, "& .MuiOutlinedInput-input": { px: { xs: 0.5, sm: 1.75 }, fontSize: 16 } }}
       slotProps={{ htmlInput: {
         inputMode: "numeric", pattern: "[0-9]*", "aria-label": label, style: { textAlign: "center" },
         onFocus: (event) => event.currentTarget.select(),
@@ -30,7 +35,7 @@ export default function QuantityControl({ value, onChange, min = 0, label }) {
         if (/^\d+$/.test(nextText) && Number.isSafeInteger(next) && next >= min) change(next);
       }} />
     <IconButton aria-label={`增加 ${label}`} disabled={Number(value) >= Number.MAX_SAFE_INTEGER}
-      sx={{ width: 44, height: 44, border: 1, borderColor: "divider" }}
+      sx={buttonStyle}
       onClick={() => change(Number(value) + 1)}>
       <AddIcon />
     </IconButton>
