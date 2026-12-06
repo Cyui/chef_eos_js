@@ -107,6 +107,10 @@ This section has moved here: [https://facebook.github.io/create-react-app/docs/t
 
 ## 正式版部署
 
+主選單「登出」下方顯示 `版本 v1.0.0 · <commit 短碼>`。版本取自 `package.json`，commit 短碼在建置時寫入，可用來確認目前瀏覽的是哪一次發布。
+
+版號從 `1.0.0` 開始：小修增加末碼（`1.0.1`）、新功能增加中間碼並將末碼歸零（`1.1.0`）、不相容的大改版增加第一碼（`2.0.0`）。後續發布前使用 `npm version patch|minor|major --no-git-tag-version` 選擇一種更新，同步更新 `package.json` 與 lockfile，隨程式一併提交；重新部署相同程式不增加版號。
+
 - 網址： https://cyui.github.io/chef_eos_js/ 。僅保留正式版，原 `/test/` 測試版會在部署時移除。
 - 推送至 `main` 後，GitHub Actions 會執行測試、建置及部署；`gh-pages` 分支保存正式版的建置結果。
 - 如需重新部署，可在 Actions → **Deploy to GitHub Pages** → **Run workflow** 選擇 `main`，不再提供測試分支輸入。

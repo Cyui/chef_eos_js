@@ -125,6 +125,9 @@ const Home = () => {
             登出
           </Button>
         </Stack>
+        <Typography component="footer" variant="body2" color="text.secondary" sx={{ mx: 8, mb: 4 }}>
+          版本 v{__APP_VERSION__} · {__APP_REVISION__}
+        </Typography>
       </Box>
     </div>
   );
